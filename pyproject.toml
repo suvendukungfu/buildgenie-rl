@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "buildgenie-rl"
+version = "2.0.0"
+description = "OpenEnv-compatible CTO training environment for RL agents."
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+  "fastapi>=0.115.0",
+  "openai>=1.30.0",
+  "pydantic>=2.7.0",
+  "pyyaml>=6.0.0",
+  "uvicorn>=0.30.0",
+]
+
+[project.scripts]
+buildgenie-server = "server.app:main"
+buildgenie-agent = "inference:main"
+
+[tool.setuptools]
+py-modules = ["environment", "inference", "models"]
+
+[tool.setuptools.packages.find]
+include = ["server", "server.*", "tasks", "tasks.*"]

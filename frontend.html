@@ -1,0 +1,704 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BuildGenie-RL | AI Architect Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@500;700&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+    <style>
+        :root {
+            --bg: #09090b;
+            --surface: rgba(24, 24, 27, 0.65);
+            --border: rgba(255, 255, 255, 0.08);
+            --primary: #3b82f6;
+            --primary-glow: rgba(59, 130, 246, 0.5);
+            --accent: #8b5cf6;
+            --text-main: #f8fafc;
+            --text-dim: #a1a1aa;
+            
+            --green: #10b981;
+            --yellow: #f59e0b;
+            --red: #ef4444;
+            --font-ui: 'Inter', sans-serif;
+            --font-head: 'Outfit', sans-serif;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: var(--font-ui); }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background-image: 
+                radial-gradient(circle at 15% 50%, rgba(59, 130, 246, 0.1), transparent 25%),
+                radial-gradient(circle at 85% 30%, rgba(139, 92, 246, 0.08), transparent 25%);
+        }
+
+        .glass {
+            background: var(--surface);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        .container {
+            max-width: 1800px;
+            margin: 0 auto;
+            padding: 1rem 2rem 2rem 2rem;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            flex: 1;
+            overflow: hidden;
+        }
+
+        /* Top Bar */
+        .topbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.75rem 2rem;
+            height: 64px;
+            flex-shrink: 0;
+            border-bottom: 1px solid var(--border);
+        }
+        .topbar h1 {
+            font-family: var(--font-head);
+            font-size: 1.5rem;
+            background: linear-gradient(to right, #fff, var(--primary));
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            color: transparent;
+        }
+        
+        .mission-input {
+            display: flex;
+            gap: 1rem;
+            width: 40%;
+        }
+        .mission-input input {
+            flex-grow: 1;
+            background: rgba(0,0,0,0.5);
+            border: 1px solid var(--border);
+            color: white;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            outline: none;
+            transition: all 0.3s;
+        }
+        .mission-input input:focus { border-color: var(--primary); }
+        .mission-input button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 0 10px var(--primary-glow);
+        }
+        .mission-input button:hover { transform: translateY(-1px); filter: brightness(1.1); }
+
+        /* Main Grid */
+        .grid-layout {
+            display: grid;
+            grid-template-columns: 350px 1fr 380px;
+            gap: 1.5rem;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .panel-title {
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            color: var(--text-dim);
+            margin-bottom: 1rem;
+            font-weight: 600;
+        }
+
+        /* Columns */
+        .left-col, .center-col, .right-col { 
+            display: flex; 
+            flex-direction: column; 
+            gap: 1.5rem; 
+            height: 100%;
+            min-height: 0;
+        }
+        
+        .progress-card { padding: 1.5rem; }
+        
+        /* Health Indicators */
+        .health-row {
+            margin-bottom: 1rem;
+        }
+        .health-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+            margin-bottom: 0.4rem;
+        }
+        .health-val { font-weight: 700; color: #fff; letter-spacing: -0.02em; }
+        .bar-bg {
+            width: 100%;
+            height: 4px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 99px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 2px rgba(0,0,0,0.4);
+        }
+        .bar-fill {
+            height: 100%;
+            border-radius: 99px;
+            transition: width 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            position: relative;
+        }
+        .bar-fill::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+            animation: bar-shine 2s infinite linear;
+        }
+        @keyframes bar-shine {
+            from { transform: translateX(-100%); }
+            to { transform: translateX(100%); }
+        }
+
+        /* Center: Mermaid Visuals */
+        .vis-card { 
+            padding: 1.5rem; 
+            flex: 1; 
+            display: flex; 
+            flex-direction: column; 
+            align-items: center; 
+            justify-content: center;
+            position: relative;
+            background: radial-gradient(circle at center, rgba(59, 130, 246, 0.03) 0%, transparent 70%);
+        }
+        .vis-card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: url("data:image/svg+xml,%3Csvg width='20' height='20' viewBox='0 0 20 20' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1h1v1H1V1z' fill='%23ffffff' fill-opacity='0.03'/%3E%3C/svg%3E");
+            mask-image: radial-gradient(circle at center, black, transparent 80%);
+            pointer-events: none;
+        }
+        
+        /* Right: XAI Decision Memory */
+        .right-col { display: flex; flex-direction: column; gap: 1.5rem; }
+        .memory-engine { 
+            padding: 1.25rem; 
+            overflow-y: auto;
+            flex: 1;
+            scrollbar-width: thin;
+            scrollbar-color: var(--border) transparent;
+        }
+        .memory-engine::-webkit-scrollbar { width: 4px; }
+        .memory-engine::-webkit-scrollbar-thumb { background: var(--border); border-radius: 10px; }
+        
+        .memory-entry {
+            border-left: 2px solid var(--border);
+            padding-left: 1rem;
+            margin-bottom: 1.5rem;
+            position: relative;
+            animation: slideIn 0.4s ease-out forwards;
+            opacity: 0;
+            transform: translateX(10px);
+        }
+        @keyframes slideIn { to { opacity: 1; transform: translateX(0); } }
+        
+        .memory-entry::before {
+            content: '';
+            position: absolute;
+            left: -5px;
+            top: 0;
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+        .xai-what { 
+            font-weight: 700; 
+            font-size: 0.9rem; 
+            margin-bottom: 0.25rem; 
+            color: #fff; 
+            font-family: var(--font-head);
+            letter-spacing: -0.01em;
+        }
+        .xai-why { 
+            font-size: 0.82rem; 
+            color: var(--text-dim); 
+            margin-bottom: 0.5rem; 
+            line-height: 1.5; 
+        }
+        .xai-impact { 
+            font-size: 0.75rem; 
+            padding: 0.25rem 0.6rem; 
+            background: rgba(16, 185, 129, 0.08); 
+            color: var(--green); 
+            border: 1px solid rgba(16, 185, 129, 0.2);
+            border-radius: 6px; 
+            display: inline-block; 
+            font-family: var(--font-mono); 
+            font-weight: 500;
+        }
+        .xai-impact.negative { 
+            background: rgba(239, 68, 68, 0.08); 
+            color: var(--red); 
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        /* Co-Pilot Modal */
+        .modal-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.8); backdrop-filter: blur(5px);
+            display: flex; align-items: center; justify-content: center; z-index: 1000;
+            opacity: 0; pointer-events: none; transition: opacity 0.3s;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        
+        .copilot-modal {
+            width: 450px; padding: 2rem; border-color: var(--red);
+            box-shadow: 0 0 40px rgba(239, 68, 68, 0.2);
+            text-align: center;
+        }
+        .copilot-modal h2 { color: var(--red); margin-bottom: 1rem; font-family: var(--font-head); }
+        .copilot-modal p { margin-bottom: 2rem; color: var(--text-dim); }
+        .modal-btn-row { display: flex; gap: 1rem; justify-content: center; }
+        .btn-approve { background: var(--green); border: none; padding: 0.8rem 2rem; color: #fff; border-radius: 8px; font-weight: bold; cursor: pointer; }
+        .btn-deny { background: transparent; border: 1px solid var(--border); padding: 0.8rem 2rem; color: var(--text-main); border-radius: 8px; cursor: pointer; }
+
+        /* Onboarding */
+        .onboarding-overlay {
+            position: fixed; inset: 0; background: rgba(0,0,0,0.6); z-index: 50;
+            pointer-events: none; opacity: 0; transition: opacity 0.5s;
+        }
+        .tour-tooltip {
+            position: absolute; background: var(--primary); color: white; padding: 1rem; border-radius: 8px;
+            font-size: 0.9rem; max-width: 250px; z-index: 51; transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.3); pointer-events: auto;
+        }
+        .tour-tooltip-btn {
+            background: rgba(0,0,0,0.2); padding: 0.3rem 0.8rem; border-radius: 4px; border: none;
+            color: white; margin-top: 0.8rem; cursor: pointer; font-size: 0.8rem; width: 100%;
+        }
+
+        #mermaidContainer {
+            width: 100%;
+            height: 100%;
+            min-height: 400px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- Onboarding Tour -->
+    <div class="onboarding-overlay" id="onboardingLayer"></div>
+    <div class="tour-tooltip" id="tourTooltip" style="display: none; top: 100px; left: 100px;">
+        <div id="tourText">Welcome to BuildGenie-RL. Let's begin the tour.</div>
+        <button class="tour-tooltip-btn" onclick="nextTourStep()">Next</button>
+    </div>
+
+    <!-- Co-Pilot Pause Modal -->
+    <div class="modal-overlay" id="copilotLayer">
+        <div class="glass copilot-modal">
+            <h2>🔥 Crisis Detected</h2>
+            <p id="crisisText">Database Deadlock detected under load.</p>
+            <div style="background: rgba(255,255,255,0.05); padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem; text-align: left;">
+                <div style="font-size: 0.8rem; color: var(--accent); margin-bottom: 0.3rem; font-weight: bold;">AI SUGGESTS:</div>
+                <div id="crisisSuggestion" style="font-size: 0.9rem;">Mitigate via architectural restructuring (Kafka partitions) to decouple load.</div>
+            </div>
+            <div class="modal-btn-row">
+                <button class="btn-approve" onclick="resolveCoPilot(true)">APPROVE</button>
+                <button class="btn-deny" onclick="resolveCoPilot(false)">DENY</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="topbar glass" id="tour-topbar">
+        <h1>BuildGenie-RL <span style="font-weight: 300; opacity: 0.6; font-size: 1rem;">| AI CTO Platform</span></h1>
+        <div class="mission-input">
+            <input type="text" id="missionDesc" placeholder="e.g. Build a billion-scale real-time Fintech platform" value="Build a high-throughput event processing engine">
+            <button onclick="startSimulation()">Initialize</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="grid-layout">
+            
+            <!-- Left: Health & Progress -->
+            <div class="left-col">
+                <div class="glass progress-card" id="tour-health">
+                    <div class="panel-title">System Health</div>
+                    
+                    <div class="health-row">
+                        <div class="health-header">
+                            <span>Stability Status</span>
+                            <span class="health-val" id="val-stability" style="color: var(--green);">Stable</span>
+                        </div>
+                        <div class="bar-bg"><div class="bar-fill" id="bar-stability" style="width: 100%; background: var(--green);"></div></div>
+                    </div>
+
+                    <div class="health-row">
+                        <div class="health-header">
+                            <span>Risk Level</span>
+                            <span class="health-val" id="val-risk" style="color: var(--green);">Low</span>
+                        </div>
+                        <div class="bar-bg"><div class="bar-fill" id="bar-risk" style="width: 5%; background: var(--green);"></div></div>
+                    </div>
+
+                    <div class="health-row">
+                        <div class="health-header">
+                            <span>Financial Runway</span>
+                            <span class="health-val" id="val-budget">$500,000</span>
+                        </div>
+                        <div class="bar-bg"><div class="bar-fill" id="bar-budget" style="width: 100%; background: var(--primary);"></div></div>
+                    </div>
+                </div>
+
+                <div class="glass progress-card">
+                    <div class="panel-title">AI Learning Curve</div>
+                    <canvas id="rewardChart" height="200"></canvas>
+                </div>
+            </div>
+
+            <!-- Center: Visuals -->
+            <div class="center-col">
+                <div class="glass vis-card" id="tour-diagram">
+                    <div class="panel-title">Dynamic Architecture Map</div>
+                    <div id="mermaidContainer">
+                        <div style="color: var(--text-dim); text-align: center;">
+                            Standing by for initialization...
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right: Decision Engine -->
+            <div class="right-col">
+                <div class="glass memory-engine" id="tour-memory">
+                    <div class="panel-title">Decision Memory Engine <span id="thinkingIndicator" style="display: none; color: var(--primary); text-transform: none; margin-left: 10px;">(Architecting...)</span></div>
+                    
+                    <div id="memoryStream">
+                        <!-- Entries injected here -->
+                        <div style="color: var(--text-dim); font-size: 0.9rem; text-align: center; margin-top: 2rem;">
+                            Awaiting launch command.
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // --- State Management ---
+        let isRunning = false;
+        let isPaused = false;
+        let chartInstance = null;
+        let chartData = [];
+        let chartLabels = [];
+        let callCount = 0;
+        
+        // --- Mermaid Initialization ---
+        mermaid.initialize({ startOnLoad: false, theme: 'dark', fontFamily: 'Inter' });
+
+        // --- Chart.js Initialization ---
+        const ctx = document.getElementById('rewardChart').getContext('2d');
+        const gradient = ctx.createLinearGradient(0, 0, 0, 220);
+        gradient.addColorStop(0, 'rgba(59, 130, 246, 0.3)');
+        gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+        chartInstance = new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: chartLabels,
+                datasets: [{
+                    label: 'Intelligence Trace',
+                    data: chartData,
+                    borderColor: '#4f46e5',
+                    backgroundColor: gradient,
+                    borderWidth: 3,
+                    pointRadius: 0,
+                    pointHoverRadius: 5,
+                    fill: true,
+                    tension: 0.45
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                interaction: { intersect: false, mode: 'index' },
+                scales: {
+                    y: { 
+                        min: 0, 
+                        max: 1.0, 
+                        grid: { color: 'rgba(255,255,255,0.03)', borderDash: [5, 5] },
+                        ticks: { color: '#71717a', font: { size: 10, family: 'Inter' } }
+                    },
+                    x: { 
+                        grid: { display: false },
+                        ticks: { color: '#71717a', font: { size: 10, family: 'Inter' } }
+                    }
+                },
+                plugins: { 
+                    legend: { display: false },
+                    tooltip: {
+                        enabled: true,
+                        backgroundColor: '#18181b',
+                        titleColor: '#f8fafc',
+                        bodyColor: '#a1a1aa',
+                        borderColor: 'rgba(255,255,255,0.1)',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: false
+                    }
+                }
+            }
+        });
+
+        // --- Onboarding Logic ---
+        let tourStep = 0;
+        const tourSteps = [
+            { id: 'tour-topbar', text: "Welcome! Enter your massive project idea here and click Initialize." },
+            { id: 'tour-memory', text: "The Decision Memory Engine translates the AI's internal reasoning into plain English (WHY it builds what it builds)." },
+            { id: 'tour-health', text: "Monitor real-world constraints. If Risk spikes or Stability crashes, the simulation triggers cascading failures." },
+            { id: 'tour-diagram', text: "Watch the architecture evolve live. From MVP to Billion-scale distribution." }
+        ];
+
+        function startTour() {
+            if(localStorage.getItem('bgTourDone')) return;
+            document.getElementById('onboardingLayer').style.opacity = 1;
+            document.getElementById('tourTooltip').style.display = 'block';
+            renderTourStep();
+        }
+
+        function renderTourStep() {
+            if(tourStep >= tourSteps.length) {
+                document.getElementById('onboardingLayer').style.opacity = 0;
+                document.getElementById('tourTooltip').style.display = 'none';
+                localStorage.setItem('bgTourDone', 'true');
+                return;
+            }
+            const s = tourSteps[tourStep];
+            const el = document.getElementById(s.id);
+            const rect = el.getBoundingClientRect();
+            
+            const tt = document.getElementById('tourTooltip');
+            tt.style.top = (rect.top + (rect.height/2)) + 'px';
+            
+            // Positioning logic
+            if(rect.left > window.innerWidth / 2) {
+                tt.style.left = (rect.left - 280) + 'px'; // left side of element
+            } else {
+                tt.style.left = (rect.right + 30) + 'px'; // right side
+            }
+            
+            document.getElementById('tourText').innerText = s.text;
+        }
+
+        function nextTourStep() { tourStep++; renderTourStep(); }
+        setTimeout(startTour, 1000);
+
+        // --- Co-Pilot Logic ---
+        function triggerCrisis(anomalyText) {
+            isPaused = true;
+            document.getElementById('copilotLayer').classList.add('active');
+            document.getElementById('crisisText').innerText = anomalyText;
+        }
+
+        function resolveCoPilot(approved) {
+            document.getElementById('copilotLayer').classList.remove('active');
+            isPaused = false;
+            // Add note to memory
+            addMemoryNode("Human Co-Pilot Decision", 
+                approved ? "Executive approved emergency pivot." : "Executive denied intervention. Absorbing damage.",
+                approved ? "Override Authorized" : "Risk Compounded", 
+                !approved);
+        }
+
+        // --- Core Simulation Loop ---
+        async function startSimulation() {
+            if(isRunning) return;
+            isRunning = true;
+            document.getElementById('memoryStream').innerHTML = '';
+            chartData.length = 0; chartLabels.length = 0; chartInstance.update();
+            callCount = 0;
+
+            const desc = document.getElementById('missionDesc').value;
+            
+            // Reset call
+            await fetch('/reset', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ task_id: 'hard', project_description: desc })
+            });
+
+            addMemoryNode("Project Initialized", `Scoping: ${desc}`, "Infrastructure requested", false);
+
+            simulationLoop();
+        }
+
+        async function simulationLoop() {
+            while (isRunning) {
+                if (isPaused) { await new Promise(r => setTimeout(r, 1000)); continue; }
+                
+                document.getElementById('thinkingIndicator').style.display = 'inline-block';
+                await new Promise(r => setTimeout(r, 2000)); // 2s controlled pacing for UX
+                
+                try {
+                    // Call recommend to get LLM action
+                    const recRes = await fetch('/recommend');
+                    const recData = await recRes.json();
+                    
+                    // Call step to execute
+                    const stepRes = await fetch('/step', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ action: recData.recommendation })
+                    });
+                    
+                    const stepData = await stepRes.json();
+                    document.getElementById('thinkingIndicator').style.display = 'none';
+
+                    updateUX(stepData);
+
+                    // Check for crisis
+                    if (stepData.info.anomalies && stepData.info.anomalies.length > 0) {
+                        // Only trigger once per specific anomaly for UX sanity
+                        triggerCrisis(stepData.info.anomalies[0]);
+                    }
+
+                    if (stepData.done) {
+                        isRunning = false;
+                        addMemoryNode("Simulation Complete", "Project reached terminal trajectory.", "Final Evaluation Delivered", false);
+                    }
+                } catch (e) {
+                    console.error("Simulation error", e);
+                    isRunning = false;
+                }
+            }
+        }
+
+        // --- UX Updaters ---
+        function updateUX(data) {
+            const state = data.state;
+            
+            // 1. Human Readable Counters
+            const healthEl = document.getElementById('val-stability');
+            const healthBar = document.getElementById('bar-stability');
+            if (state.system_reliability > 0.8) { healthEl.innerText = "Solid"; healthEl.style.color = 'var(--green)'; healthBar.style.background = 'var(--green)'; }
+            else if (state.system_reliability > 0.5) { healthEl.innerText = "Stressed"; healthEl.style.color = 'var(--yellow)'; healthBar.style.background = 'var(--yellow)'; }
+            else { healthEl.innerText = "Critical"; healthEl.style.color = 'var(--red)'; healthBar.style.background = 'var(--red)'; }
+            healthBar.style.width = `${state.system_reliability * 100}%`;
+
+            const riskEl = document.getElementById('val-risk');
+            const riskBar = document.getElementById('bar-risk');
+            if (state.risk_factor < 0.3) { riskEl.innerText = "Low"; riskEl.style.color = 'var(--green)'; riskBar.style.background = 'var(--green)'; }
+            else if (state.risk_factor < 0.7) { riskEl.innerText = "Elevated"; riskEl.style.color = 'var(--yellow)'; riskBar.style.background = 'var(--yellow)'; }
+            else { riskEl.innerText = "Severe"; riskEl.style.color = 'var(--red)'; riskBar.style.background = 'var(--red)'; }
+            riskBar.style.width = `${state.risk_factor * 100}%`;
+
+            document.getElementById('val-budget').innerText = `$${state.budget_remaining.toLocaleString()}`;
+            document.getElementById('bar-budget').style.width = `${Math.min(100, (state.budget_remaining / 1000000) * 100)}%`; // Assuming 1M base
+
+            // 2. Add to Memory Stream from XAI explicitly provided in backend
+            if (data.info.memory_node) {
+                addMemoryNode(data.info.memory_node.what, data.info.memory_node.why, data.info.memory_node.impact, state.technical_debt > 0.5);
+            } else if (data.explainability) {
+                addMemoryNode(state.current_stage || "Step Taken", data.explainability.why, data.explainability.improves, state.technical_debt > 0.5);
+            }
+
+            // 3. Evolving Mermaid
+            updateMermaidDynamic(state);
+
+            // 4. Update Chart
+            callCount++;
+            chartLabels.push(`T+${callCount}`);
+            chartData.push(data.reward);
+            if(chartData.length > 20) { chartData.shift(); chartLabels.shift(); }
+            chartInstance.update();
+        }
+
+        function addMemoryNode(what, why, impact, isNegative) {
+            const stream = document.getElementById('memoryStream');
+            const entry = document.createElement('div');
+            entry.className = 'memory-entry';
+            
+            entry.innerHTML = `
+                <div class="xai-what">${what}</div>
+                <div class="xai-why">${why}</div>
+                <div class="xai-impact ${isNegative ? 'negative' : ''}">${impact}</div>
+            `;
+            stream.insertBefore(entry, stream.firstChild);
+        }
+
+        // --- Dynamic Evolving Mermaid ---
+        function updateMermaidDynamic(state) {
+            let def = `graph TD\n`;
+            
+            // Define dynamic colors based on state
+            let dbColor = state.technical_debt > 0.6 ? "red" : (state.system_reliability < 0.7 ? "yellow" : "green");
+            let cacheEnabled = state.scalability_score > 0.4;
+            let queueEnabled = state.scalability_score > 0.6;
+            
+            def += `subgraph "Platform Topology"\n`;
+            def += `  Client["User Flow"]\n`;
+            def += `  API["Gateway Cluster"]\n`;
+            def += `  DB[("Master Database")]\n`;
+            
+            if (cacheEnabled) def += `  Cache[("Redis Tier")]\n`;
+            if (queueEnabled) def += `  Queue{"Event Stream"}\n`;
+            if (queueEnabled) def += `  Workers[["Compute Nodes"]]\n`;
+            
+            def += `end\n\n`;
+
+            def += `Client --> API\n`;
+            
+            if (queueEnabled) {
+                def += `API --> |Pub| Queue\n`;
+                if(cacheEnabled) def += `API --> |Hit| Cache\n`;
+                def += `Queue --> |Sub| Workers\n`;
+                def += `Workers --> |Batch| DB\n`;
+            } else {
+                if(cacheEnabled) {
+                    def += `API --> Cache\n`;
+                    def += `API --> DB\n`;
+                } else {
+                    def += `API --> |Sync Call| DB\n`;
+                }
+            }
+
+            def += `classDef default fill:#18181b,stroke:#a1a1aa,stroke-width:1px,color:#f8fafc;\n`;
+            def += `classDef green fill:#064e3b,stroke:#10b981,stroke-width:2px,color:#d1fae5;\n`;
+            def += `classDef yellow fill:#78350f,stroke:#f59e0b,stroke-width:2px,color:#fef3c7;\n`;
+            def += `classDef red fill:#7f1d1d,stroke:#ef4444,stroke-width:2px,color:#fee2e2;\n`;
+
+            def += `class DB ${dbColor};\n`;
+            def += `class API ${cacheEnabled ? 'green' : 'default'};\n`;
+
+            const container = document.getElementById('mermaidContainer');
+            mermaid.render('generatedGraph', def).then(result => {
+                container.innerHTML = result.svg;
+            }).catch(e => {
+                console.warn("Mermaid transition skipped", e);
+            });
+        }
+    </script>
+</body>
+</html>

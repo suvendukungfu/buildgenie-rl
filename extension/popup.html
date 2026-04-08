@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="styles.css">
+    <script src="https://cdn.jsdelivr.net/npm/mermaid/dist/mermaid.min.js"></script>
+</head>
+<body>
+    <header>
+        <h1>BuildGenie-RL</h1>
+        <span style="font-size: 0.7rem; opacity: 0.5;">Portable AI CTO</span>
+    </header>
+
+    <div class="input-row">
+        <input type="text" id="missionDesc" placeholder="Project name/idea..." value="Scalable Event Engine">
+        <button id="startBtn">Launch</button>
+    </div>
+
+    <div class="metrics-grid">
+        <div class="glass metric-card">
+            <div class="metric-label">Health</div>
+            <div class="metric-val" id="val-health">Stable</div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-health" style="width: 100%; background: var(--green);"></div></div>
+        </div>
+        <div class="glass metric-card">
+            <div class="metric-label">Budget</div>
+            <div class="metric-val" id="val-budget">$500k</div>
+            <div class="bar-bg"><div class="bar-fill" id="bar-budget" style="width: 100%; background: var(--primary);"></div></div>
+        </div>
+    </div>
+
+    <div class="glass vis-container" id="mermaidContainer">
+        <div style="color: var(--text-dim); font-size: 0.75rem;">Awaiting initialization...</div>
+    </div>
+
+    <div class="memory-scroll" id="memoryStream">
+        <!-- AI reasoning updates here -->
+    </div>
+
+    <script src="popup.js"></script>
+</body>
+</html>

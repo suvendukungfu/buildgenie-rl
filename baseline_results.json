@@ -1,0 +1,32 @@
+[
+  {
+    "task_id": "easy",
+    "total_reward": 1.26,
+    "steps": 2,
+    "success": 0
+  },
+  {
+    "task_id": "medium",
+    "total_reward": 3.32,
+    "steps": 5,
+    "success": 0
+  },
+  {
+    "task_id": "hard",
+    "total_reward": 4.22,
+    "steps": 5,
+    "success": 0
+  },
+  {
+    "task_id": "strategic",
+    "total_reward": 4.12,
+    "steps": 5,
+    "success": 0
+  },
+  {
+    "task_id": "sovereign",
+    "total_reward": 4.02,
+    "steps": 5,
+    "success": 0
+  }
+]

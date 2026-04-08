@@ -1,0 +1,29 @@
+name: "BuildGenie-RL"
+version: "2.1.0"
+description: "High-Fidelity AI CTO Simulator: RL Environment for Billion-Scale System Design"
+author: "Suvendu Kumar Sahoo"
+entry_point: "inference.py"
+environment: "environment.py"
+tasks_path: "tasks/"
+competition: "OpenEnv Hackathon 2024"
+tags: ["Reinforcement Learning", "System Design", "LLM-Agents", "Billion-Scale", "Strategic Alignment"]
+tasks:
+  - id: easy
+    title: "MVP: Simple SaaS App"
+  - id: medium
+    title: "SafetySync: Rapid Response Alerting"
+  - id: hard
+    title: "AstraStream: Billion-Scale Event Log"
+  - id: strategic
+    title: "Strategy: Post-Quantum Security Migration"
+  - id: sovereign
+    title: "Sovereignty: Global Data Compliance Expansion"
+monitoring:
+  metrics: ["reward", "investor_score", "technical_debt", "scalability_score", "system_reliability", "risk_factor", "carbon_intensity", "latency_p99"]
+  logging: "strict-format"
+  validation: "pydantic"
+  success_threshold: 0.75
+  max_steps: 15
+  observation: "project_state"
+  reward: "reward"
+  done: "done"
