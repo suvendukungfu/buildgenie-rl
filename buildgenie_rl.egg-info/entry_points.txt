@@ -1,3 +1,0 @@
-[console_scripts]
-buildgenie-agent = inference:main
-buildgenie-server = server.app:main

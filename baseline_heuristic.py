@@ -1,62 +1,51 @@
-import os
+from __future__ import annotations
+
 import json
 import logging
-from environment import BuildGenieEnvironment
-from models import BuildGenieAction, ActionKind
 
-# Configure logging for reproducibility
+from environment import BuildGenieEnvironment
+from inference import BuildGenieAgent
+from tasks import TASKS
+
 logging.basicConfig(level=logging.INFO, format="%(message)s")
 logger = logging.getLogger("baseline")
 
-def run_baseline(task_id="hard"):
+
+def run_baseline(task_id: str = "hard") -> dict[str, object]:
     env = BuildGenieEnvironment(task_id=task_id, seed=42)
-    state = env.reset()
-    
-    total_reward = 0
-    steps = 0
-    
-    logger.info(f"[START] task={task_id} env=buildgenie model=heuristic-baseline-v1")
-    
-    done = False
-    while not done:
-        # Heuristic Strategy: Select High-Quality Architectural Actions
-        action = BuildGenieAction(
-            action_type=state.current_stage,
-            summary=f"Baseline step for {state.current_stage}",
-            rationale="Implementing distributed, high-availability architecture with Kafka and Redis for global scale.",
-            decisions=["Multi-region replication", "Automated failover", "Carbon-optimized compute"],
-            quality_score=0.9
+    agent = BuildGenieAgent(use_llm=False)
+    observation = env.reset(task_id=task_id, seed=42)
+
+    rewards: list[float] = []
+    logger.info(f"[START] task={task_id} env=buildgenie model=heuristic-baseline-v2")
+
+    for step in range(1, 16):
+        action = agent.get_action(observation)
+        observation = env.step(action)
+        reward = float(observation.reward or 0.0)
+        rewards.append(reward)
+        logger.info(
+            f"[STEP] step={step} action={action.action_type.value} "
+            f"reward={reward:.2f} done={str(observation.done).lower()} error=null"
         )
-        
-        state, reward, done, info = env.step(action)
-        total_reward += reward
-        steps += 1
-        
-        logger.info(f"[STEP] step={steps} action={action.action_type} reward={reward} done={done} error=null")
-        
-        if steps >= 15:
+        if observation.done:
             break
-            
-    success = 1 if total_reward > 10.0 else 0
-    logger.info(f"[END] success={success} steps={steps} rewards={total_reward:.2f}")
-    
+
+    success = int(bool(rewards and rewards[-1] >= 0.75 and observation.done))
+    reward_str = ",".join(f"{reward:.2f}" for reward in rewards)
+    logger.info(f"[END] success={'true' if success else 'false'} steps={len(rewards)} rewards={reward_str}")
+
     return {
         "task_id": task_id,
-        "total_reward": total_reward,
-        "steps": steps,
-        "success": success
+        "avg_reward": round(sum(rewards) / len(rewards), 3) if rewards else 0.0,
+        "final_reward": round(rewards[-1], 3) if rewards else 0.0,
+        "steps": len(rewards),
+        "success": success,
     }
 
+
 if __name__ == "__main__":
-    tasks = ["easy", "medium", "hard", "strategic", "sovereign"]
-    overall_results = []
-    
-    print("\n--- RUNNING REPRODUCIBILITY BASELINE ---")
-    for t in tasks:
-        res = run_baseline(t)
-        overall_results.append(res)
-        
-    with open("baseline_results.json", "w") as f:
-        json.dump(overall_results, f, indent=2)
-        
+    overall_results = [run_baseline(task_id) for task_id in TASKS]
+    with open("baseline_results.json", "w", encoding="utf-8") as handle:
+        json.dump(overall_results, handle, indent=2)
     print("\n[SUCCESS] Baseline traces generated and saved to baseline_results.json")

@@ -1,13 +1,17 @@
+from .common import TaskSpec
 from .easy import TASK_EASY
-from .medium import TASK_MEDIUM
 from .hard import TASK_HARD
-from .strategic import TASK_STRATEGIC
+from .medium import TASK_MEDIUM
 from .sovereign import TASK_SOVEREIGN
+from .strategic import TASK_STRATEGIC
 
-TASKS = {
-    "easy": TASK_EASY,
-    "medium": TASK_MEDIUM,
-    "hard": TASK_HARD,
-    "strategic": TASK_STRATEGIC,
-    "sovereign": TASK_SOVEREIGN
+TASKS: dict[str, TaskSpec] = {
+    task.task_id: task
+    for task in (
+        TASK_EASY,
+        TASK_MEDIUM,
+        TASK_HARD,
+        TASK_STRATEGIC,
+        TASK_SOVEREIGN,
+    )
 }

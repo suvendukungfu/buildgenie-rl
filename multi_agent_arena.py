@@ -1,42 +1,43 @@
-import os
 import time
-from typing import Dict, List
+
 from environment import BuildGenieEnvironment
 from inference import BuildGenieAgent
 
+
 def run_strategy_benchmark(strategy: str, task_id: str = "hard") -> dict:
-    """Runs a full simulation for a specific agent strategy profile."""
+    """Run a deterministic benchmark for a specific strategy profile."""
     print(f"\n--- Booting Agent Strategy: {strategy.upper()} ---")
     env = BuildGenieEnvironment(task_id=task_id)
-    agent = BuildGenieAgent(strategy_type=strategy)
-    
-    obs = env.reset(task_id=task_id)
-    done = False
+    agent = BuildGenieAgent(strategy_type=strategy, use_llm=False)
+
+    observation = env.reset(task_id=task_id)
     step_count = 0
     total_reward = 0.0
-    
+
     start_time = time.time()
-    
-    info = {}
-    while not done and step_count < 20: 
+
+    while not observation.done and step_count < 20:
         step_count += 1
-        boardroom = info.get("boardroom")
-        action = agent.get_action(obs, boardroom_feedback=boardroom)
-        obs, reward, done, info = env.step(action)
+        action = agent.get_action(observation)
+        observation = env.step(action)
+        reward = float(observation.reward or 0.0)
         total_reward += reward
-        print(f"[{strategy.upper()} | Step {step_count}] Action: {action.action_type.value} | Reward: {reward:.2f} | Tech Debt: {obs.technical_debt}")
+        print(
+            f"[{strategy.upper()} | Step {step_count}] Action: {action.action_type.value} "
+            f"| Reward: {reward:.2f} | Tech Debt: {observation.project_state.technical_debt:.2f}"
+        )
 
     elapsed = time.time() - start_time
     avg_reward = total_reward / max(1, step_count)
-    investor_score = obs.investor_score
-    
+    investor_score = observation.project_state.investor_score
+
     return {
         "strategy": strategy,
         "avg_reward": round(avg_reward, 2),
         "investor_score": round(investor_score, 2),
-        "final_tech_debt": round(obs.technical_debt, 2),
+        "final_tech_debt": round(observation.project_state.technical_debt, 2),
         "steps": step_count,
-        "time": round(elapsed, 2)
+        "time": round(elapsed, 2),
     }
 
 if __name__ == "__main__":
