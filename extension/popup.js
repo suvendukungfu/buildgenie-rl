@@ -1,4 +1,4 @@
-const API_BASE = "http://127.0.0.1:8012";
+const API_BASE = "http://127.0.0.1:8013";
 let isRunning = false;
 
 // Mermaid initialization
@@ -23,7 +23,7 @@ async function startSimulation() {
         loop();
     } catch (e) {
         console.error(e);
-        addMemory("Error connecting to server", "Ensure BuildGenie-RL is running locally on port 8012.", "Connection Failed", true);
+        addMemory("Error connecting to server", "Ensure BuildGenie-RL is running locally on port 8013.", "Connection Failed", true);
         isRunning = false;
         document.getElementById('startBtn').innerText = "Launch";
     }
@@ -38,7 +38,7 @@ async function loop() {
             const recRes = await fetch(`${API_BASE}/recommend`);
             const recData = await recRes.json();
             
-            const stepRes = await fetch(`${API_BASE}/step`, {
+            const stepRes = await fetch(`${API_BASE}/step-extension`, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({ action: recData.recommendation })

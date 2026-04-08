@@ -19,7 +19,7 @@ Add the following scripts to your HTML `<head>` or before the closing `</body>` 
 Define where you want the architect to appear:
 
 ```html
-<div id="buildgenie-root" data-base-url="http://127.0.0.1:8012"></div>
+<div id="buildgenie-root" data-base-url="http://127.0.0.1:8013"></div>
 ```
 
 ### ⚙️ Widget Configuration
@@ -27,7 +27,7 @@ The widget supports the following data-attributes:
 
 | Attribute | Description | Default |
 | :--- | :--- | :--- |
-| `data-base-url` | The URL of your BuildGenie FastAPI server. | `http://127.0.0.1:8012` |
+| `data-base-url` | The URL of your BuildGenie FastAPI server. | `http://127.0.0.1:8013` |
 | `data-height` | Height of the widget iframe. | `600px` |
 | `data-theme` | 'dark' or 'light' (coming soon). | `dark` |
 

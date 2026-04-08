@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*$py.class
+venv/
+.env
+.ipynb_checkpoints
+.DS_Store
+*.pen
+node_modules/
+dist/
+build/
+*.bin
+*.log
+.dockerignore
+uv.lock

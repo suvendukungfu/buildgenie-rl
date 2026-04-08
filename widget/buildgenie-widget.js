@@ -7,7 +7,7 @@
         if (!container) return;
 
         // Configuration via data-attributes for Senior-Level DX
-        const baseUrl = container.getAttribute('data-base-url') || 'http://127.0.0.1:8012';
+        const baseUrl = container.getAttribute('data-base-url') || 'http://127.0.0.1:8013';
         const height = container.getAttribute('data-height') || '600px';
 
         // Create Iframe pointing to the simulation server

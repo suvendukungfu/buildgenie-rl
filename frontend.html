@@ -567,7 +567,7 @@
                     const recData = await recRes.json();
                     
                     // Call step to execute
-                    const stepRes = await fetch('/step', {
+                    const stepRes = await fetch('/step-extension', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ action: recData.recommendation })

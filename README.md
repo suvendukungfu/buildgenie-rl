@@ -1,79 +1,78 @@
-# BuildGenie-RL: The AI Systems Architect Simulator
-![License](https://img.shields.io/badge/license-MIT-blue.svg) ![Version](https://img.shields.io/badge/version-2.1.0-green.svg) ![CI](https://img.shields.io/badge/ci-passing-brightgreen.svg)
+# BuildGenie-RL
 
-> **"Traditional AI can write functions. BuildGenie-RL trains AI to architect, survive, and globally scale entire systems."**
+BuildGenie-RL is an OpenEnv-compatible simulation for evaluating agents on system design, delivery planning, and CTO-style tradeoffs. The environment models budget, reliability, latency, technical debt, investor confidence, and boardroom feedback across five tasks that range from lean MVP execution to sovereign cloud expansion.
 
----
+## Task Suite
 
-### 🔥 Problem
-**AI can code, but cannot design systems.**
-Current LLMs excel at localized code generation but fail at long-term systemic strategy. They struggle to manage technical debt vs. velocity, ignore financial runway constraints, and crumble under cascading infrastructure failures.
+- `easy`: collaborative todo MVP with strict cost discipline
+- `medium`: rapid response alerting with real-time operational constraints
+- `hard`: billion-scale event ingestion with distributed systems requirements
+- `strategic`: post-quantum migration of a financial ledger
+- `sovereign`: regulated global expansion with data residency constraints
 
-### 🔥 Solution
-**BuildGenie-RL: A Reinforcement Learning Environment for High-Stakes CTO Strategy.**
-Inspired by real-world engineering leadership, BuildGenie-RL is an OpenEnv-compliant simulator that forces agents to make high-level architectural decisions, defend them to a "Boardroom" of conflicting personas, and recover from stochastic, multi-region outages.
+## Inference Logging Format
 
-### 🔥 Features
-- **Multi-Dimensional Modeling**: Agents are graded on **ESG Sustainability (Carbon Footprint)** and **System Performance (P99 Latency)**.
-- **5-Tier Task Suite**: From MVP development to **Post-Quantum Security Migrations** and **Global Data Sovereignty**.
-- **Boardroom Governance**: A 5-member committee with weighted voting and Lead Architect veto powers.
-- **Dynamic Topology Evolution**: Live-rendering of architectural topology as the agent scales the system.
-- **Senior Executive Dashboard**: High-fidelity mission control (100vh) with glassmorphism UI.
-
-### 🔥 Demo Logs
-The following exemplifies the strict inference format required for hackathon evaluation:
+`inference.py` emits the required structured stdout format:
 
 ```text
-[START] task=hard env=buildgenie model=llama-3-70b
-[STEP] step=1 action=define_features reward=0.65 done=false error=null
-[STEP] step=2 action=choose_stack reward=0.72 done=false error=null
-[STEP] step=3 action=design_architecture reward=0.78 done=false error=null
-[STEP] step=4 action=optimize_performance reward=0.85 done=false error=null
-[STEP] step=5 action=handle_failure reward=0.92 done=true error=null
-[END] success=true steps=5 rewards=0.65,0.72,0.78,0.85,0.92
+[START] task=hard env=buildgenie model=meta-llama/Llama-3-70b-instruct
+[STEP] step=1 action=features reward=0.82 done=false error=null
+[STEP] step=2 action=stack reward=0.86 done=false error=null
+[STEP] step=3 action=architecture reward=0.91 done=false error=null
+[STEP] step=4 action=roadmap reward=0.90 done=false error=null
+[STEP] step=5 action=optimization reward=0.94 done=true error=null
+[END] success=true steps=5 rewards=0.82,0.86,0.91,0.90,0.94
 ```
 
----
+## Required Environment Variables
 
-## 🛠️ Execution Pipeline
+- `API_BASE_URL`: base URL for the OpenAI-compatible inference endpoint
+- `MODEL_NAME`: model identifier used by `inference.py`
+- `HF_TOKEN`: API token used by the OpenAI client
 
-### 1. Installation
+Use `.env.example` as a template for local development. Local secrets should live in `.env.local` or real environment variables, not in tracked files.
+
+## Local Setup
+
 ```bash
-pip install -r requirement.txt
-export HF_TOKEN="your_token"
+uv sync --extra dev
+cp .env.example .env.local
 ```
 
-### 2. Validation & Baseline
+## Validation
+
 ```bash
-# Run benchmark against complete 5-task ecosystem
-python3 validate.py --tasks easy medium hard strategic sovereign
-
-# Reproduce Golden Baseline traces
-python3 baseline_heuristic.py
+openenv validate
+python validate.py --tasks easy medium hard strategic sovereign
+python baseline_heuristic.py
+pytest -q
 ```
 
-### 3. Launch the Executive Dashboard
+## Running the Server
+
 ```bash
-python3 -m server.app
-# Open http://127.0.0.1:8012
+uv run server
 ```
 
-### 4. Portable Demo Suite
-- **Chrome Extension**: Located in `extension/`. Load via `chrome://extensions`.
-- **Web Widget**: Located in `widget/`. View `widget/demo.html`.
+The HTTP server exposes the standard OpenEnv simulation endpoints:
 
----
+- `POST /reset`
+- `POST /step`
+- `GET /state`
+- `GET /schema`
+- `GET /metadata`
+- `GET /health`
+- `POST /mcp`
 
-## 📚 Developer Resources
-- **[Integration Guide](INTEGRATION.md)**: How to embed the architect in your own website.
-- **[Contributing](CONTRIBUTING.md)**: Join the BuildGenie developer community.
-- **[Technical Walkthrough](FINAL_WALKTHROUGH.md)**: Deep dive into the simulation logic.
+## Docker
 
----
+```bash
+docker build -t buildgenie-rl .
+docker run -e HF_TOKEN=... -e API_BASE_URL=... -e MODEL_NAME=... -p 8013:8013 buildgenie-rl
+```
 
-## 🏗️ OpenEnv Compliance
-- `reset()`: Returns initial `ProjectState` observation.
-- `step(action)`: Returns `(observation, reward, done, info)`.
-- `state()`: Returns current internal environment state.
+## Project Notes
 
-*Built for the Meta AI Systems Hackathon 2024.*
+- The environment uses typed Pydantic models for actions, observations, and state.
+- `inference.py` supports all declared tasks and falls back to deterministic heuristics if LLM calls fail.
+- The benchmark scripts are reproducible and run comfortably within the hackathon resource limits.
